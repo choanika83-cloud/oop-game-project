@@ -1,8 +1,9 @@
-package tictactoe.Player;
+package tictactoe.player;
 
 import tictactoe.model.Mark;
 
-public final class HumanPlayer extends Player {
+public final class HumanPlayer extends Player
+{
     private final String name;
 
     public HumanPlayer(String name, Mark mark) {
