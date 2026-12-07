@@ -1,6 +1,7 @@
-package ticktactoe.ui;
+package tictactoe.ui;
 import java.awt.*;
 import javax.swing.*;
+import java.util.function.IntConsumer;
 import tictactoe.model.Board;
 import tictactoe.model.Mark;
 
@@ -13,7 +14,8 @@ public final class SwingGamePanel extends JPanel implements GameDisplay {
     private static final Color X_COLOR = new Color(0x8EE5D2);
     private static final Color O_COLOR = new Color(0xFFC881);
 
-    private final GameButton[] buttons = new GameButton[Board.SQUARE_COUNT];
+    private final GameButton[] squares = new GameButton[Board.SQUARE_COUNT];
+    private final GameButton newRound = new GameButton("New round", 14);
     private final JLabel status = new JLabel();
 
     public SwingGamePanel() {
@@ -24,23 +26,26 @@ public final class SwingGamePanel extends JPanel implements GameDisplay {
         JLabel title = new JLabel("Tic-Tac-Toe");
         title.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 28));
         title.setForeground(TEXT);
+        newRound.setPreferredSize(new Dimension(112, 36));
 
         JPanel header = new JPanel(new BorderLayout(20, 0));
         header.setOpaque(false);
         header.add(title, BorderLayout.WEST);
+        header.add(newRound, BorderLayout.EAST);
         add(header, BorderLayout.NORTH);
 
         JPanel boardPanel = new JPanel(new GridLayout(Board.SIZE, Board.SIZE, 8, 8));
         boardPanel.setOpaque(false);
 
         // creates real button for every cell in GameButton array
-        for (int index = 0; index < buttons.length; index++) {
-            GameButton button = new GameButton("", 50);
-            button.setPreferredSize(new Dimension(110, 110));
-            button.setEnabled(false);
-            buttons[index] = button;
-            boardPanel.add(button);
+        for (int index = 0; index < squares.length; index++) {
+             GameButton square = new GameButton("", 50);
+            square.setPreferredSize(new Dimension(110, 110));
+            square.setEnabled(false);
+            squares[index] = square;
+            boardPanel.add(square);
         }
+
         add(boardPanel, BorderLayout.CENTER);
 
         status.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 17));
@@ -52,23 +57,36 @@ public final class SwingGamePanel extends JPanel implements GameDisplay {
 
     public void onSquareSelected(IntConsumer action)
     {
-        for (int index = 0; index < buttons.length; index++)
+        for (int index = 0; index < squares.length; index++)
         {
             int position = index + 1;
-            buttons[index].addActionListener(event -> action.accept(position));
+            squares[index].addActionListener(event -> action.accept(position));
         }
     }
 
+    public void onNewRound(Runnable action) {
+    newRound.addActionListener(event -> action.run());
+    }
+
+public Mark choosePlayerOneMark() {
+    Mark[] sides = {Mark.X, Mark.O};
+    int selected = JOptionPane.showOptionDialog(this,
+            "Choose Player 1's mark. Player 2 gets the other mark. X moves first.",
+            "Choose sides", JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE,
+            null, sides, Mark.X);
+    return selected == JOptionPane.CLOSED_OPTION ? null : sides[selected];
+}
+
     @Override
-    public void showBoard(Board board)
+    public void showBoard(Board board, boolean roundOver)
     {
-        for (int index = 0; index < buttons.length; index++)
+        for (int index = 0; index < squares.length; index++)
         {
             Mark mark = board.markAt(index / Board.SIZE, index % Board.SIZE);
-            GameButton square = buttons[index];
+            GameButton square = squares[index];
             square.setText(mark == null ? "" : mark.name());
             square.setForeground(colorFor(mark));
-            square.setEnabled(mark == null);
+            square.setEnabled(!roundOver && mark == null);
             square.getAccessibleContext().setAccessibleName(
                     "Square " + (index + 1) + (mark == null ? ", empty" : ", " + mark));
         }
@@ -147,3 +165,4 @@ public final class SwingGamePanel extends JPanel implements GameDisplay {
             }
         }
     }
+}

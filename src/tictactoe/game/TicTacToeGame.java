@@ -1,59 +1,64 @@
 package tictactoe.game;
 
 import tictactoe.model.Board;
+import tictactoe.model.Mark;
 import tictactoe.player.Player;
 import tictactoe.ui.GameDisplay;
+
 
 public final class TicTacToeGame
 {
     private final GameDisplay display;
-    private final Player playerOne;
-    private final Player playerTwo;
+    private Player playerOne;
+    private Player playerTwo;
     private Board board;
     private Player currentPlayer;
+    private boolean roundOver = true;
 
-    public TicTacToeGame(GameDisplay display, Player playerOne, Player playerTwo)
+    public TicTacToeGame(GameDisplay display)
     {
-        this.display = display;
+        this.display = display;  
+    }
+
+    public void startNewRound(Player playerOne, Player playerTwo) {
+        if (playerOne.mark() == playerTwo.mark()) {
+            throw new IllegalArgumentException("Players must have different marks.");
+        }
 
         this.playerOne = playerOne;
         this.playerTwo = playerTwo;
-        // playerOne/playerTwo can be a human or computer player
-    }
-
-    public void start() {
         board = new Board();
-        currentPlayer = playerOne;
-        display.showBoard(board);
+        currentPlayer = playerOne.mark() == Mark.X ? playerOne : playerTwo;
+        roundOver = false;
+        display.showBoard(board, roundOver);
         showTurn();
-    }
-
-    private void showTurn()
-    {
-        display.showStatus(currentPlayer.displayName() + " to move", currentPlayer.mark());
     }
 
     public void playMove(int position)
     {
-        if (!board.placeMark(position, currentPlayer.mark()))
+        if (roundOver || !board.placeMark(position, currentPlayer.mark()))
         {
             return;
         }
 
-        display.showBoard(board);
+        boolean won = board.hasWinner(currentPlayer.mark());
+        roundOver = won || board.isFull();
+        display.showBoard(board, roundOver);
 
-        // switch players
-        if(currentPlayer== playerOne)
-        {
-            currentPlayer= playerTwo;
+        if (won) {
+            display.showStatus(currentPlayer.displayName() + " wins!", currentPlayer.mark());
+        } else if (roundOver) {
+            display.showStatus("It's a draw!", null);
+        } else {
+            currentPlayer = currentPlayer == playerOne ? playerTwo : playerOne;
+            showTurn();
         }
-        else
-        {
-            currentPlayer= playerOne;
-        }
-
-        showTurn();
+        
     }
 
-
+      private void showTurn() {
+        display.showStatus(currentPlayer.displayName() + " to move", currentPlayer.mark());
+    }
 }
+
+    
