@@ -1,6 +1,8 @@
 package tictactoe;
 
 import javax.swing.*;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import tictactoe.game.TicTacToeGame;
 import tictactoe.model.Mark;
 import tictactoe.player.HumanPlayer;

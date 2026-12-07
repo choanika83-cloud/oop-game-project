@@ -1,25 +1,34 @@
 package tictactoe.game;
 
 import tictactoe.model.Board;
+import tictactoe.model.Mark;
 import tictactoe.player.Player;
 import tictactoe.ui.GameDisplay;
 
-public final class TicTacToeGame {
+
+public final class TicTacToeGame
+{
     private final GameDisplay display;
-    private final Player playerOne;
-    private final Player playerTwo;
+    private Player playerOne;
+    private Player playerTwo;
     private Board board;
     private Player currentPlayer;
     private boolean roundOver = true;
 
-    public TicTacToeGame(GameDisplay display, Player playerOne, Player playerTwo) {
-        this.display = display;
+    public TicTacToeGame(GameDisplay display)
+    {
+        this.display = display;  
+    }
+
+    public void startNewRound(Player playerOne, Player playerTwo) {
+        if (playerOne.mark() == playerTwo.mark()) {
+            throw new IllegalArgumentException("Players must have different marks.");
+        }
+
         this.playerOne = playerOne;
         this.playerTwo = playerTwo;
-    }
-    public void start() {
         board = new Board();
-        currentPlayer = playerOne;
+        currentPlayer = playerOne.mark() == Mark.X ? playerOne : playerTwo;
         roundOver = false;
         display.showBoard(board, roundOver);
         showTurn();
@@ -44,9 +53,12 @@ public final class TicTacToeGame {
             currentPlayer = currentPlayer == playerOne ? playerTwo : playerOne;
             showTurn();
         }
+        
     }
 
-    private void showTurn() {
+      private void showTurn() {
         display.showStatus(currentPlayer.displayName() + " to move", currentPlayer.mark());
     }
 }
+
+    
